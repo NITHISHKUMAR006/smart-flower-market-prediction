@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+.env
+.env.*
+
+# Node
+node_modules/
+frontend/dist/
+npm-debug.log*
+
+# Local data and model artifacts
+backend/data/*.csv
+backend/models/*.joblib
+*.sqlite3
+.DS_Store
+.vscode/
+.idea/
