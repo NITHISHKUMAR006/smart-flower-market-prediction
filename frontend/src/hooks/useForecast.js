@@ -1,1 +1,34 @@
-import{useState}from"react";const API=import.meta.env.VITE_API_URL||"http://127.0.0.1:8000";export function useForecast(){const[data,setData]=useState(null),[loading,setLoading]=useState(false),[error,setError]=useState("");async function run(payload){setLoading(true);setError("");try{const r=await fetch(API+"/api/forecast",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const body=await r.json();if(!r.ok)throw new Error(body.detail||"Forecast request failed");setData(body)}catch(e){setError(e.message);setData(null)}finally{setLoading(false)}}return{data,loading,error,run}}
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createForecast } from "../services/api.js";
+
+export function useForecast() {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const controllerRef = useRef(null);
+
+  useEffect(() => () => controllerRef.current?.abort(), []);
+
+  const run = useCallback(async (payload) => {
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    setLoading(true);
+    setError("");
+    try {
+      const result = await createForecast(payload, controller.signal);
+      setData(result);
+      return result;
+    } catch (err) {
+      if (err.name !== "AbortError") {
+        setError(err.message || "Forecast request failed.");
+        setData(null);
+      }
+      return null;
+    } finally {
+      if (controllerRef.current === controller) setLoading(false);
+    }
+  }, []);
+
+  return { data, loading, error, run };
+}
