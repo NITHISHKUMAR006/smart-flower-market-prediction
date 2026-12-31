@@ -1,1 +1,27 @@
-{"name":"flower-market-dashboard","private":true,"version":"0.1.0","type":"module","scripts":{"dev":"vite","build":"vite build","preview":"vite preview"},"dependencies":{"@vitejs/plugin-react":"latest","vite":"latest","react":"latest","react-dom":"latest","lucide-react":"latest","recharts":"latest"}}
+{
+  "name": "flower-market-dashboard",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "engines": { "node": ">=18.18", "npm": ">=9" },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "4.3.4",
+    "vite": "5.4.14",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "lucide-react": "0.468.0",
+    "recharts": "2.15.0"
+  },
+  "devDependencies": {
+    "eslint": "9.17.0",
+    "globals": "15.14.0",
+    "vitest": "2.1.8"
+  }
+}

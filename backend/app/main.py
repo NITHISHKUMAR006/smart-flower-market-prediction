@@ -1,38 +1,84 @@
+"""FastAPI application exposing market metadata and forecasts."""
 from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+
 from app.core.config import settings
 from app.schemas.forecast import ForecastRequest
+from app.services.data_quality import summarize_history
 from app.services.forecasting import load_history, predict
-from app.services.rag import retrieve_evidence
 from app.services.llm import explain
+from app.services.rag import retrieve_evidence
 
-app = FastAPI(title=settings.app_name, version="0.1.0")
-app.add_middleware(CORSMiddleware, allow_origins=[x.strip() for x in settings.cors_origins.split(",") if x.strip()], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+app = FastAPI(
+    title=settings.app_name,
+    version="0.2.0",
+    description="Historical flower-market forecasting with evidence-grounded explanations.",
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()],
+    allow_credentials=True,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "Authorization"],
+)
+
+
+def _load_configured_history():
+    path = Path(settings.price_csv_path)
+    if not path.exists():
+        return None
+    try:
+        return load_history(path)
+    except (OSError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=f"Unable to read price dataset: {exc}") from exc
+
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "service": settings.app_name}
+    """Return service and dataset readiness without exposing secrets."""
+    return {
+        "status": "ok",
+        "service": settings.app_name,
+        "dataset_configured": Path(settings.price_csv_path).exists(),
+    }
+
 
 @app.get("/api/markets")
 def markets():
-    path = Path(settings.price_csv_path)
-    if not path.exists():
-        return {"markets": [], "flowers": [], "data_available": False}
-    df = load_history(path)
-    return {"markets": sorted(df.market.unique().tolist()), "flowers": sorted(df.flower.unique().tolist()), "data_available": True}
+    """List flower and market values available in the configured dataset."""
+    history = _load_configured_history()
+    if history is None:
+        return {"markets": [], "flowers": [], "data_available": False, "quality": None}
+    return {
+        "markets": sorted(history["market"].unique().tolist()),
+        "flowers": sorted(history["flower"].unique().tolist()),
+        "data_available": True,
+        "quality": summarize_history(history),
+    }
+
 
 @app.post("/api/forecast")
 async def create_forecast(request: ForecastRequest):
-    path = Path(settings.price_csv_path)
-    if not path.exists():
-        raise HTTPException(404, "Add verified observations to datasets/flower_prices.csv first.")
+    """Generate a forecast and return historical evidence separately."""
+    history = _load_configured_history()
+    if history is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Add verified observations to datasets/flower_prices.csv first.",
+        )
     try:
-        history = load_history(path)
         result = predict(history, request.flower, request.market, request.horizon_days)
-        evidence = retrieve_evidence(history, request.flower, request.market, result["forecast"][0]["date"])
+        evidence = retrieve_evidence(
+            history, request.flower, request.market, result["forecast"][0]["date"]
+        )
         explanation = await explain(result, evidence, settings)
-        return {"forecast": result, "evidence": evidence, "explanation": explanation,
-                "warning": "Forecast is an estimate, not a guaranteed market price."}
+        return {
+            "forecast": result,
+            "evidence": evidence,
+            "explanation": explanation,
+            "warning": "Forecast is an estimate, not a guaranteed market price.",
+        }
     except ValueError as exc:
-        raise HTTPException(422, str(exc)) from exc
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
