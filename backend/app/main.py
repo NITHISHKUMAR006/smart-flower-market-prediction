@@ -71,10 +71,7 @@ async def create_forecast(request: ForecastRequest):
     try:
         result = predict(history, request.flower, request.market, request.horizon_days)
         evidence = retrieve_evidence(
-            history,
-            request.flower,
-            request.market,
-            result["forecast"][0]["date"],
+            history, request.flower, request.market, result["forecast"][0]["date"]
         )
         explanation = await explain(result, evidence, settings)
         return {
