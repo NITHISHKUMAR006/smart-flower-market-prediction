@@ -11,24 +11,37 @@ async function request(path, options = {}) {
         ...options.headers,
       },
     });
-  } catch {
+  } catch (error) {
+    if (error.name === "AbortError") throw error;
     throw new Error("Cannot reach the API. Check that the backend is running.");
   }
 
   const contentType = response.headers.get("content-type") || "";
-  const payload = contentType.includes("application/json") ? await response.json() : null;
+  let payload = null;
+  if (contentType.includes("application/json")) {
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("The API returned invalid JSON.");
+    }
+  }
+
   if (!response.ok) {
     const detail = payload?.detail;
     const message = Array.isArray(detail)
-      ? detail.map((item) => item.msg).join("; ")
+      ? detail.map((item) => item.msg || "Invalid request").join("; ")
       : detail || `Request failed (${response.status}).`;
     throw new Error(message);
+  }
+
+  if (payload === null) {
+    throw new Error("The API returned an unexpected empty response.");
   }
   return payload;
 }
 
-export function getMarkets() {
-  return request("/api/markets");
+export function getMarkets(signal) {
+  return request("/api/markets", { signal });
 }
 
 export function createForecast(input, signal) {
