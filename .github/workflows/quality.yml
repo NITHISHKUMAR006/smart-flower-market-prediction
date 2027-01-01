@@ -39,7 +39,7 @@ jobs:
         with:
           node-version: "20"
       - name: Install frontend dependencies
-        run: npm ci
+        run: npm install
       - name: Lint frontend
         run: npm run lint
       - name: Run frontend tests
