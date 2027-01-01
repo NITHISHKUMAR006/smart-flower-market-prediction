@@ -1,14 +1,17 @@
 """Reusable validation helpers for flower-price observations."""
+
 from __future__ import annotations
+
+from collections.abc import Iterable
 
 import pandas as pd
 
 REQUIRED_COLUMNS = {"date", "flower", "market", "modal_price"}
 
 
-def validate_columns(columns: object) -> list[str]:
+def validate_columns(columns: Iterable[str]) -> list[str]:
     """Return required columns missing from a CSV header."""
-    return sorted(REQUIRED_COLUMNS.difference(set(columns)))
+    return sorted(REQUIRED_COLUMNS.difference(columns))
 
 
 def summarize_history(frame: pd.DataFrame) -> dict[str, object]:
@@ -27,14 +30,24 @@ def summarize_history(frame: pd.DataFrame) -> dict[str, object]:
 
     dates = pd.to_datetime(frame["date"], errors="coerce")
     prices = pd.to_numeric(frame["modal_price"], errors="coerce")
-    valid = dates.notna() & prices.notna() & prices.gt(0)
+    flowers = frame["flower"].astype("string").str.strip()
+    markets = frame["market"].astype("string").str.strip()
+    valid = (
+        dates.notna()
+        & prices.notna()
+        & prices.gt(0)
+        & flowers.notna()
+        & flowers.ne("")
+        & markets.notna()
+        & markets.ne("")
+    )
     clean_dates = dates[valid]
     return {
         "rows": total,
         "valid_rows": int(valid.sum()),
         "invalid_rows": int((~valid).sum()),
-        "flowers": int(frame.loc[valid, "flower"].nunique()),
-        "markets": int(frame.loc[valid, "market"].nunique()),
+        "flowers": int(flowers[valid].nunique()),
+        "markets": int(markets[valid].nunique()),
         "date_start": clean_dates.min().strftime("%Y-%m-%d") if not clean_dates.empty else None,
         "date_end": clean_dates.max().strftime("%Y-%m-%d") if not clean_dates.empty else None,
     }
