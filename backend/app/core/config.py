@@ -1,5 +1,6 @@
 """Application configuration loaded from environment variables."""
-from pydantic import Field
+
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -12,6 +13,22 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://api.openai.com/v1"
     llm_model: str = ""
     llm_timeout_seconds: float = Field(default=20.0, ge=1.0, le=120.0)
+
+    @field_validator("llm_base_url")
+    @classmethod
+    def normalize_llm_base_url(cls, value: str) -> str:
+        value = value.strip().rstrip("/")
+        if not value:
+            raise ValueError("llm_base_url must not be blank")
+        return value
+
+    @field_validator("cors_origins")
+    @classmethod
+    def normalize_cors_origins(cls, value: str) -> str:
+        origins = [origin.strip().rstrip("/") for origin in value.split(",") if origin.strip()]
+        if not origins:
+            raise ValueError("cors_origins must contain at least one origin")
+        return ",".join(origins)
 
     model_config = SettingsConfigDict(
         env_file=".env",
