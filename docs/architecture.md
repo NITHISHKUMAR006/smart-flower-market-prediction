@@ -4,6 +4,12 @@ The application has a React/Vite frontend and a FastAPI backend. PostgreSQL refe
 schema is stored in `database/schema.sql`; the current forecasting API reads the CSV
 configured by `PRICE_CSV_PATH`.
 
+Backend settings are loaded from `backend/.env` regardless of the shell's current
+working directory. Set `CORS_ORIGINS` to a comma-separated list of explicit
+HTTP(S) origins (for example, `http://localhost:5173`); wildcard origins are
+rejected because credentialed CORS is enabled. Optional LLM providers must use
+an HTTP(S) base URL.
+
 ## Request flow
 
 1. The dashboard sends flower, market and horizon values to `POST /api/forecast`.
