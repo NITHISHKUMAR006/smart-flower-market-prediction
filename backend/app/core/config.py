@@ -23,6 +23,18 @@ class Settings(BaseSettings):
         value = value.strip().rstrip("/")
         if not value:
             raise ValueError("llm_base_url must not be blank")
+        try:
+            parsed = urlsplit(value)
+            valid = (
+                parsed.scheme in {"http", "https"}
+                and bool(parsed.hostname)
+                and parsed.username is None
+                and parsed.password is None
+            )
+        except ValueError:
+            valid = False
+        if not valid:
+            raise ValueError("llm_base_url must be an HTTP(S) URL with a hostname")
         return value
 
     @field_validator("cors_origins")
