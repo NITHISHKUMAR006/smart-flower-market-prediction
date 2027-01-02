@@ -1,5 +1,6 @@
 """Retrieve comparable historical observations as grounded evidence."""
 
+import numpy as np
 import pandas as pd
 
 
@@ -38,7 +39,7 @@ def retrieve_evidence(
     selected["date"] = pd.to_datetime(selected["date"], errors="coerce")
     selected["modal_price"] = pd.to_numeric(selected["modal_price"], errors="coerce")
     selected = selected.dropna(subset=["date", "modal_price"])
-    selected = selected[selected["modal_price"] > 0]
+    selected = selected[np.isfinite(selected["modal_price"]) & selected["modal_price"].gt(0)]
     if selected.empty:
         return []
 

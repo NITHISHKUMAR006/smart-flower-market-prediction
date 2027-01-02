@@ -53,3 +53,19 @@ def test_retrieve_evidence_ignores_non_positive_prices():
 
     assert len(result) == 1
     assert result[0]["modal_price"] == 100
+
+def test_retrieve_evidence_ignores_infinite_prices():
+    history = pd.DataFrame(
+        [
+            {"date": "2025-01-01", "flower": "Jasmine", "market": "Salem", "modal_price": float("inf")},
+            {"date": "2025-01-02", "flower": "Jasmine", "market": "Salem", "modal_price": 100},
+            {"date": "2025-01-03", "flower": "Jasmine", "market": "Salem", "modal_price": float("-inf")},
+        ]
+    )
+
+    result = retrieve_evidence(history, "Jasmine", "Salem", "2026-01-01")
+
+    assert len(result) == 1
+    assert result[0]["modal_price"] == 100
+
+
