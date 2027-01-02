@@ -30,6 +30,7 @@ async def explain(forecast: dict, evidence: list[dict], settings) -> str | None:
                 json={
                     "model": settings.llm_model,
                     "temperature": 0.2,
+                    "max_tokens": 300,
                     "messages": [
                         {
                             "role": "system",

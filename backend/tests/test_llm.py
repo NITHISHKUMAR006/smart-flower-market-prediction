@@ -33,6 +33,7 @@ def test_explain_returns_nonempty_message_content():
 
     assert result == "Prices may rise."
     client.post.assert_awaited_once()
+    assert client.post.await_args.kwargs["json"]["max_tokens"] == 300
 
 
 def test_explain_returns_none_when_provider_fails():
