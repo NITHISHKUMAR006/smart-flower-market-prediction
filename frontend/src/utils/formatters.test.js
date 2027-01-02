@@ -11,6 +11,8 @@ describe("formatRupees", () => {
     expect(formatRupees("not-a-number")).toBe("—");
     expect(formatRupees(null)).toBe("—");
     expect(formatRupees("")).toBe("—");
+    expect(formatRupees(10, -1)).toContain("10.00");
+    expect(formatRupees(10, 2.5)).toContain("10.00");
   });
 });
 

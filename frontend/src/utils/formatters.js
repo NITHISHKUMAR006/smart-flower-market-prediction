@@ -5,11 +5,15 @@ export function formatRupees(value, fractionDigits = 2) {
   }
   const amount = Number(value);
   if (!Number.isFinite(amount)) return "—";
+  const digits =
+    Number.isInteger(fractionDigits) && fractionDigits >= 0 && fractionDigits <= 20
+      ? fractionDigits
+      : 2;
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
   }).format(amount);
 }
 
