@@ -44,7 +44,20 @@ def load_history(path: Path) -> pd.DataFrame:
         if column in df.columns:
             df[column] = pd.to_numeric(df[column], errors="coerce")
             df[column] = df[column].where(np.isfinite(df[column]), np.nan)
+            if column in {"min_price", "max_price"}:
+                df[column] = df[column].where(df[column] > 0, np.nan)
+            elif column == "arrivals_kg":
+                df[column] = df[column].where(df[column] >= 0, np.nan)
             aggregations[column] = "median"
+
+    if {"min_price", "max_price"}.issubset(df.columns):
+        invalid_range = (
+            df["min_price"].notna()
+            & df["max_price"].notna()
+            & df["min_price"].gt(df["max_price"])
+        )
+        df.loc[invalid_range, ["min_price", "max_price"]] = np.nan
+
     for column in ("unit", "source"):
         if column in df.columns:
             aggregations[column] = "last"
