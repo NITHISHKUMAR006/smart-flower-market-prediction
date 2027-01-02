@@ -5,12 +5,16 @@ import { formatDate, formatRupees } from "./formatters.js";
 describe("formatRupees", () => {
   it("formats Indian rupee amounts", () => {
     expect(formatRupees(1234.5)).toContain("1,234.50");
+    expect(formatRupees("1234.5")).toContain("1,234.50");
   });
 
-  it("returns a placeholder for non-numeric values", () => {
-    expect(formatRupees("not-a-number")).toBe("—");
-    expect(formatRupees(null)).toBe("—");
-    expect(formatRupees("")).toBe("—");
+  it("returns a placeholder for unsupported or non-numeric values", () => {
+    for (const value of ["not-a-number", null, undefined, "", true, false, [], {}, Infinity]) {
+      expect(formatRupees(value)).toBe("—");
+    }
+  });
+
+  it("falls back to two decimal places for invalid precision", () => {
     expect(formatRupees(10, -1)).toContain("10.00");
     expect(formatRupees(10, 2.5)).toContain("10.00");
   });
