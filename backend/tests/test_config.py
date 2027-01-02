@@ -33,3 +33,17 @@ def test_llm_base_url_normalizes_valid_provider_url():
     settings = Settings(llm_base_url=" https://api.example.com/v1/ ")
 
     assert settings.llm_base_url == "https://api.example.com/v1"
+
+@pytest.mark.parametrize(
+    "url",
+    ["https://example.com:99999/v1", "https://example.com/v1?token=secret", "https://example.com/v1#fragment"],
+)
+def test_llm_base_url_rejects_invalid_port_query_or_fragment(url):
+    with pytest.raises(ValidationError):
+        Settings(llm_base_url=url)
+
+
+def test_price_csv_path_is_trimmed_and_cannot_be_blank():
+    assert Settings(price_csv_path="  prices.csv  ").price_csv_path == "prices.csv"
+    with pytest.raises(ValidationError):
+        Settings(price_csv_path="   ")

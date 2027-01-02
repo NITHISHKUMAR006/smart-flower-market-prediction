@@ -17,6 +17,14 @@ class Settings(BaseSettings):
     llm_model: str = ""
     llm_timeout_seconds: float = Field(default=20.0, ge=1.0, le=120.0)
 
+    @field_validator("price_csv_path")
+    @classmethod
+    def normalize_price_csv_path(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("price_csv_path must not be blank")
+        return value
+
     @field_validator("llm_base_url")
     @classmethod
     def normalize_llm_base_url(cls, value: str) -> str:
@@ -30,7 +38,10 @@ class Settings(BaseSettings):
                 and bool(parsed.hostname)
                 and parsed.username is None
                 and parsed.password is None
+                and parsed.query == ""
+                and parsed.fragment == ""
             )
+            _ = parsed.port
         except ValueError:
             valid = False
         if not valid:
@@ -57,6 +68,7 @@ class Settings(BaseSettings):
                     and parsed.username is None
                     and parsed.password is None
                 )
+                _ = parsed.port
             except ValueError:
                 valid = False
             if not valid:
