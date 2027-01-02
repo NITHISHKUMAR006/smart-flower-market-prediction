@@ -1,5 +1,7 @@
 """Application configuration loaded from environment variables."""
 
+from urllib.parse import urlsplit
+
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -28,6 +30,24 @@ class Settings(BaseSettings):
         origins = [origin.strip().rstrip("/") for origin in value.split(",") if origin.strip()]
         if not origins:
             raise ValueError("cors_origins must contain at least one origin")
+        if "*" in origins:
+            raise ValueError("cors_origins must list explicit origins when credentials are enabled")
+        for origin in origins:
+            try:
+                parsed = urlsplit(origin)
+                valid = (
+                    parsed.scheme in {"http", "https"}
+                    and bool(parsed.hostname)
+                    and parsed.path == ""
+                    and parsed.query == ""
+                    and parsed.fragment == ""
+                    and parsed.username is None
+                    and parsed.password is None
+                )
+            except ValueError:
+                valid = False
+            if not valid:
+                raise ValueError(f"Invalid CORS origin: {origin}")
         return ",".join(origins)
 
     model_config = SettingsConfigDict(

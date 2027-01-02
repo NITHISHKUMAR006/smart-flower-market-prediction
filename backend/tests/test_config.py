@@ -1,0 +1,18 @@
+import pytest
+from pydantic import ValidationError
+
+from app.core.config import Settings
+
+
+def test_cors_origins_normalize_valid_explicit_origins():
+    settings = Settings(cors_origins=" http://localhost:5173/ , https://example.com ")
+
+    assert settings.cors_origins == "http://localhost:5173,https://example.com"
+
+
+@pytest.mark.parametrize("origins", ["", "   ", "*", "localhost:5173", "https://example.com/path"])
+def test_cors_origins_reject_invalid_or_wildcard_values(origins):
+    with pytest.raises(ValidationError):
+        Settings(cors_origins=origins)
+
+
