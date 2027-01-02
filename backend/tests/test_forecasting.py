@@ -81,3 +81,26 @@ def test_forecast_rejects_invalid_horizon():
 def test_forecast_rejects_blank_flower_or_market():
     with pytest.raises(ValueError, match="must not be blank"):
         predict(pd.DataFrame(), " ", "Salem", 3)
+
+
+def test_load_history_converts_infinite_optional_values_to_missing(tmp_path):
+    path = tmp_path / "optional-values.csv"
+    pd.DataFrame(
+        [
+            {
+                "date": "2026-01-01",
+                "flower": "Jasmine",
+                "market": "Salem",
+                "modal_price": 120,
+                "min_price": float("-inf"),
+                "max_price": float("inf"),
+                "arrivals_kg": float("inf"),
+            }
+        ]
+    ).to_csv(path, index=False)
+
+    result = load_history(path)
+
+    assert pd.isna(result.loc[0, "min_price"])
+    assert pd.isna(result.loc[0, "max_price"])
+    assert pd.isna(result.loc[0, "arrivals_kg"])

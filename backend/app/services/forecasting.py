@@ -43,6 +43,7 @@ def load_history(path: Path) -> pd.DataFrame:
     for column in ("min_price", "max_price", "arrivals_kg"):
         if column in df.columns:
             df[column] = pd.to_numeric(df[column], errors="coerce")
+            df[column] = df[column].where(np.isfinite(df[column]), np.nan)
             aggregations[column] = "median"
     for column in ("unit", "source"):
         if column in df.columns:
