@@ -104,3 +104,38 @@ def test_load_history_converts_infinite_optional_values_to_missing(tmp_path):
     assert pd.isna(result.loc[0, "min_price"])
     assert pd.isna(result.loc[0, "max_price"])
     assert pd.isna(result.loc[0, "arrivals_kg"])
+
+def test_load_history_rejects_invalid_optional_ranges_and_negative_arrivals(tmp_path):
+    path = tmp_path / "invalid-optional.csv"
+    pd.DataFrame(
+        [
+            {
+                "date": "2026-01-01",
+                "flower": "Jasmine",
+                "market": "Salem",
+                "modal_price": 120,
+                "min_price": 150,
+                "max_price": 100,
+                "arrivals_kg": -10,
+            },
+            {
+                "date": "2026-01-02",
+                "flower": "Jasmine",
+                "market": "Salem",
+                "modal_price": 130,
+                "min_price": 0,
+                "max_price": 160,
+                "arrivals_kg": 0,
+            },
+        ]
+    ).to_csv(path, index=False)
+
+    result = load_history(path).sort_values("date").reset_index(drop=True)
+
+    assert pd.isna(result.loc[0, "min_price"])
+    assert pd.isna(result.loc[0, "max_price"])
+    assert pd.isna(result.loc[0, "arrivals_kg"])
+    assert pd.isna(result.loc[1, "min_price"])
+    assert result.loc[1, "max_price"] == 160
+    assert result.loc[1, "arrivals_kg"] == 0
+
