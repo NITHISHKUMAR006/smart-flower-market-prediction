@@ -9,6 +9,8 @@ describe("formatRupees", () => {
 
   it("returns a placeholder for non-numeric values", () => {
     expect(formatRupees("not-a-number")).toBe("—");
+    expect(formatRupees(null)).toBe("—");
+    expect(formatRupees("")).toBe("—");
   });
 });
 
@@ -20,5 +22,7 @@ describe("formatDate", () => {
   it("returns a placeholder for invalid dates", () => {
     expect(formatDate("not-a-date")).toBe("—");
     expect(formatDate("")).toBe("—");
+    expect(formatDate("2026-02-31")).toBe("—");
+    expect(formatDate("2026-1-05")).toBe("—");
   });
 });
