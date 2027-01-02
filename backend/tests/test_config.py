@@ -16,3 +16,9 @@ def test_cors_origins_reject_invalid_or_wildcard_values(origins):
         Settings(cors_origins=origins)
 
 
+
+def test_default_env_file_is_backend_directory():
+    from pathlib import Path
+
+    expected = Path(__file__).resolve().parents[1] / ".env"
+    assert Path(Settings.model_config["env_file"]) == expected
