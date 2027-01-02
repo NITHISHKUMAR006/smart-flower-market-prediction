@@ -2,7 +2,7 @@ name: Code quality
 
 on:
   push:
-    branches: [main, "quality/**", "feature/**"]
+    branches: [main, "quality/**", "feature/**", "fix/**", "bugfix/**"]
   pull_request:
     branches: [main]
 
