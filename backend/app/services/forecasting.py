@@ -29,7 +29,12 @@ def load_history(path: Path) -> pd.DataFrame:
     df["flower"] = df["flower"].astype("string").str.strip()
     df["market"] = df["market"].astype("string").str.strip()
     df = df.dropna(subset=["date", "modal_price", "flower", "market"])
-    df = df[(df["modal_price"] > 0) & df["flower"].ne("") & df["market"].ne("")]
+    df = df[
+        np.isfinite(df["modal_price"])
+        & df["modal_price"].gt(0)
+        & df["flower"].ne("")
+        & df["market"].ne("")
+    ]
     if df.empty:
         raise ValueError("Dataset contains no valid positive-price observations.")
 
@@ -38,7 +43,21 @@ def load_history(path: Path) -> pd.DataFrame:
     for column in ("min_price", "max_price", "arrivals_kg"):
         if column in df.columns:
             df[column] = pd.to_numeric(df[column], errors="coerce")
+            df[column] = df[column].where(np.isfinite(df[column]), np.nan)
+            if column in {"min_price", "max_price"}:
+                df[column] = df[column].where(df[column] > 0, np.nan)
+            elif column == "arrivals_kg":
+                df[column] = df[column].where(df[column] >= 0, np.nan)
             aggregations[column] = "median"
+
+    if {"min_price", "max_price"}.issubset(df.columns):
+        invalid_range = (
+            df["min_price"].notna()
+            & df["max_price"].notna()
+            & df["min_price"].gt(df["max_price"])
+        )
+        df.loc[invalid_range, ["min_price", "max_price"]] = np.nan
+
     for column in ("unit", "source"):
         if column in df.columns:
             aggregations[column] = "last"

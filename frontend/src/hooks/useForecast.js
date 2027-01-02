@@ -15,6 +15,7 @@ export function useForecast() {
     controllerRef.current = controller;
     setLoading(true);
     setError("");
+    setData(null);
     try {
       const result = await createForecast(payload, controller.signal);
       setData(result);

@@ -22,11 +22,15 @@ date,flower,market,unit,min_price,max_price,modal_price,arrivals_kg,source
 
 ## Cleaning rules
 
-- Invalid dates, missing labels, non-numeric prices and non-positive modal prices
-  are excluded.
+- Invalid dates, missing labels, non-numeric prices, non-positive modal prices,
+  and infinite modal prices are excluded. Infinite values in optional numeric
+  fields are converted to missing values before aggregation.
 - Duplicate flower/market/date observations are consolidated using the median
   modal price.
-- Optional numeric columns are parsed as numbers; unavailable values remain missing.
+- Optional numeric columns are parsed as numbers; non-finite values remain missing.
+- Optional minimum and maximum prices must be positive. A row with a minimum
+  above its maximum has both range values cleared.
+- Arrival quantities must be zero or positive; negative values are treated as missing.
 - Keep price units consistent within a flower/market series.
 - Preserve a source name or URL for traceability where licensing permits.
 - Do not treat demo or illustrative values as verified market observations.
