@@ -43,6 +43,22 @@ def test_summarize_history_counts_blank_labels_as_invalid():
     assert result["markets"] == 1
 
 
+def test_summarize_history_rejects_infinite_prices():
+    frame = pd.DataFrame(
+        {
+            "date": ["2026-01-01", "2026-01-02", "2026-01-03"],
+            "flower": ["Jasmine", "Jasmine", "Jasmine"],
+            "market": ["Salem", "Salem", "Salem"],
+            "modal_price": [120, float("inf"), float("-inf")],
+        }
+    )
+
+    result = summarize_history(frame)
+
+    assert result["valid_rows"] == 1
+    assert result["invalid_rows"] == 2
+
+
 def test_summarize_empty_history():
     frame = pd.DataFrame(columns=["date", "flower", "market", "modal_price"])
 

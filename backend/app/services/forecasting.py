@@ -29,7 +29,12 @@ def load_history(path: Path) -> pd.DataFrame:
     df["flower"] = df["flower"].astype("string").str.strip()
     df["market"] = df["market"].astype("string").str.strip()
     df = df.dropna(subset=["date", "modal_price", "flower", "market"])
-    df = df[(df["modal_price"] > 0) & df["flower"].ne("") & df["market"].ne("")]
+    df = df[
+        np.isfinite(df["modal_price"])
+        & df["modal_price"].gt(0)
+        & df["flower"].ne("")
+        & df["market"].ne("")
+    ]
     if df.empty:
         raise ValueError("Dataset contains no valid positive-price observations.")
 

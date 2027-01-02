@@ -11,6 +11,8 @@ def test_load_history_removes_invalid_rows(tmp_path):
             {"date": "2026-01-01", "flower": "Jasmine", "market": "Salem", "modal_price": 120},
             {"date": "bad-date", "flower": "Jasmine", "market": "Salem", "modal_price": 100},
             {"date": "2026-01-02", "flower": "Jasmine", "market": "Salem", "modal_price": 0},
+            {"date": "2026-01-03", "flower": "Jasmine", "market": "Salem", "modal_price": float("inf")},
+            {"date": "2026-01-04", "flower": "Jasmine", "market": "Salem", "modal_price": float("-inf")},
         ]
     ).to_csv(path, index=False)
 

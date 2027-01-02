@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+import numpy as np
 import pandas as pd
 
 REQUIRED_COLUMNS = {"date", "flower", "market", "modal_price"}
@@ -35,6 +36,7 @@ def summarize_history(frame: pd.DataFrame) -> dict[str, object]:
     valid = (
         dates.notna()
         & prices.notna()
+        & np.isfinite(prices)
         & prices.gt(0)
         & flowers.notna()
         & flowers.ne("")
